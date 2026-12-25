@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DASERFS FITNESS</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #131a26;
+    --surface-2: #1b2434;
+    --border: rgba(255,255,255,0.08);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-2: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11,15,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+  .brand-sub { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  main { padding: 14px; max-width: 720px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .day-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .day-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .day-btn.active {
+    background: var(--accent);
+    color: #062010;
+    border-color: var(--accent);
+  }
+  .exercise {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    margin-bottom: 8px;
+  }
+  .exercise.done { opacity: 0.6; }
+  .exercise input[type="checkbox"] {
+    width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); cursor: pointer;
+  }
+  .ex-name { font-size: 14px; font-weight: 700; }
+  .ex-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.15);
+    color: var(--accent-2);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .progress-wrap {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-primary { background: var(--accent); color: #062010; border-color: var(--accent); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .timer-display { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .vit-banner {
+    background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #fde68a;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  canvas {
+    width: 100%;
+    height: 190px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    display: block;
+  }
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(11,15,23,0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px 10px;
+    z-index: 30;
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-ico { font-size: 16px; }
+  .toast {
+    position: fixed;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-title">DASERFS FITNESS</span>
+    <span class="brand-sub">RIR 1–2 · 1,650 KCAL · META 75.0 KG</span>
+  </div>
+  <span class="pill" id="headerWeightPill">Actual: -- kg</span>
+</header>
+
+<main>
+  <!-- TAB 1: RUTINA -->
+  <section id="tab-rutina" class="tab-panel active">
+    <div class="day-strip" id="dayStrip"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="dayTitle">Lunes</span>
+        <span class="muted" id="dayProgressText">0/0</span>
+      </div>
+      <div class="muted" id="dayFocus"></div>
+      <div class="progress-wrap"><div class="progress-bar" id="dayProgressBar"></div></div>
+      <div id="exerciseList"></div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn" onclick="resetDay()">Reiniciar día</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Temporizador de descanso</span></div>
+      <div class="row" style="justify-content:space-between;">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div class="row">
+          <button class="btn" onclick="setTimer(60)">60s</button>
+          <button class="btn" onclick="setTimer(90)">90s</button>
+          <button class="btn" onclick="setTimer(120)">120s</button>
+          <button class="btn btn-primary" id="timerToggleBtn" onclick="toggleTimer()">Iniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Finalizar y guardar en Historial</span></div>
+      <label for="sessionNote">Nota de sesión (opcional)</label>
+      <input type="text" id="sessionNote" placeholder="Ej. Buen control en press inclinado, sin dolor de hombro">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveWorkoutSession()">Guardar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PESO -->
+  <section id="tab-peso" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Resumen de peso</span><span class="pill">Meta: 75.0 kg</span></div>
+      <div class="grid-3">
+        <div class="stat">
+          <div class="stat-val" id="weightCurrentVal">--</div>
+          <div class="stat-lbl">Peso actual (kg)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="weightDiffTarget">--</div>
+          <div class="stat-lbl">Falta para 75 kg</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="weightDeltaTotal">--</div>
+          <div class="stat-lbl">Cambio total</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Registrar peso en cualquier día</span></div>
+      <div class="grid-2">
+        <div>
+          <label for="weightDate">Fecha</label>
+          <input type="date" id="weightDate">
+        </div>
+        <div>
+          <label for="weightValue">Peso (kg)</label>
+          <input type="number" step="0.1" min="40" max="200" id="weightValue" placeholder="Ej. 79.4">
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label for="weightNote">Nota (opcional)</label>
+        <input type="text" id="weightNote" placeholder="Ej. En ayunas, post-gimnasio...">
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveWeightEntry()">Guardar peso</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Curva de avance (kg)</span><span class="muted" id="weightCountLbl">0 registros</span></div>
+      <canvas id="weightChart" width="640" height="220"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Historial de pesos por fecha</span></div>
+      <div id="weightHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: METAS & AGUA -->
+  <section id="tab-metas" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Nutrición diaria</span><span class="pill">Ayuno 10:00–18:00</span></div>
+      <div class="grid-2">
+        <div class="stat"><div class="stat-val">1,650</div><div class="stat-lbl">Kcal objetivo</div></div>
+        <div class="stat"><div class="stat-val">150 g</div><div class="stat-lbl">Proteína (sin lácteos/pescado)</div></div>
+        <div class="stat"><div class="stat-val">55 g</div><div class="stat-lbl">Grasas aprox.</div></div>
+        <div class="stat"><div class="stat-val">138 g</div><div class="stat-lbl">Carbohidratos aprox.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Hidratación (6:00 – 20:00)</span><span class="pill" id="waterPill">0.0 / 3.0 L</span></div>
+      <div class="progress-wrap"><div class="progress-bar" id="waterBar"></div></div>
+      <div class="grid-3" style="margin-top:8px;">
+        <button class="btn btn-primary" onclick="addWater(0.25)">+ 250 ml</button>
+        <button class="btn btn-primary" onclick="addWater(0.5)">+ 500 ml</button>
+        <button class="btn" onclick="resetWater()">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SUPLEMENTOS -->
+  <section id="tab-suplementos" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Stack diario (7 suplementos)</span><span class="pill" id="suppPill">0/7</span></div>
+      <div class="vit-banner">
+        <strong>Cofactor Vitamina C:</strong> Empareja el <strong>Colágeno hidrolizado tipo II</strong> con Vitamina C (fuente natural o suplemento) para apoyar la síntesis de colágeno.
+      </div>
+      <div id="suppList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: HISTORIAL -->
+  <section id="tab-historial" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Sesiones guardadas</span><span class="pill" id="histCount">0</span></div>
+      <div id="workoutHistoryList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Respaldo de datos</span></div>
+      <div class="row">
+        <button class="btn" onclick="exportData()">Exportar JSON</button>
+        <button class="btn btn-danger" onclick="clearAllData()">Borrar todo</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="rutina" onclick="switchTab('rutina')"><span class="nav-ico">🏋️</span>Rutina</button>
+  <button class="nav-btn" data-tab="peso" onclick="switchTab('peso')"><span class="nav-ico">⚖️</span>Peso</button>
+  <button class="nav-btn" data-tab="metas" onclick="switchTab('metas')"><span class="nav-ico">💧</span>Metas</button>
+  <button class="nav-btn" data-tab="suplementos" onclick="switchTab('suplementos')"><span class="nav-ico">💊</span>Supl.</button>
+  <button class="nav-btn" data-tab="historial" onclick="switchTab('historial')"><span class="nav-ico">📋</span>Historial</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "DASERFS_FITNESS_V1";
+const DAYS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const ROUTINE = {
+  "Lunes": { focus: "Pecho, hombros y tríceps · 3 series · RIR 1–2", items: [
+    ["Pectorales","Press inclinado (mancuernas o máquina)","3 × 8–12"],
+    ["Pectorales","Cruces en polea o press plano máquina","3 × 10–15"],
+    ["Hombros","Press de hombros (máquina o mancuernas)","3 × 8–12"],
+    ["Hombros","Elevaciones laterales","3 × 12–15"],
+    ["Tríceps","Extensión en polea (cuerda/barra)","3 × 10–15"],
+    ["Tríceps","Press francés o copa con mancuerna","3 × 10–12"]
+  ]},
+  "Martes": { focus: "Espalda y bíceps · 3 series · RIR 1–2", items: [
+    ["Espalda","Jalón al pecho o dominadas asistidas","3 × 8–12"],
+    ["Espalda","Remo en máquina o apoyo al pecho","3 × 8–12"],
+    ["Bíceps","Curl con barra o mancuernas","3 × 10–12"],
+    ["Bíceps","Curl martillo o polea baja","3 × 10–15"]
+  ]},
+  "Miércoles": { focus: "Pierna y core (énfasis carga) · 3 series · RIR 1–2", items: [
+    ["Cuádriceps","Prensa inclinada","3 × 8–12"],
+    ["Cuádriceps","Extensión de piernas en máquina","3 × 12–15"],
+    ["Glúteos","Hip thrust o puente en máquina","3 × 8–12"],
+    ["Glúteos","Patada en polea / glúteo máquina","3 × 12–15"],
+    ["Femorales","Peso muerto rumano (controlado)","3 × 8–10"],
+    ["Femorales","Curl femoral tumbado/sentado","3 × 10–12"],
+    ["Abdomen","Crunch en polea alta","3 × 12–15"],
+    ["Abdomen","Plancha abdominal","3 × 30–45 s"]
+  ]},
+  "Jueves": { focus: "Torso completo · 1–2 series · Cuidar RIR 1–2", items: [
+    ["Pectorales","Press inclinado / Cruces polea","1–2 × 8–15"],
+    ["Espalda","Jalón al pecho / Remo máquina","1–2 × 8–12"],
+    ["Hombros","Press hombros / Elevaciones laterales","1–2 × 8–15"],
+    ["Bíceps","Curl barra / Curl martillo","1–2 × 10–15"],
+    ["Tríceps","Extensión polea / Copa mancuerna","1–2 × 10–15"]
+  ]},
+  "Viernes": { focus: "Pierna y core (máquinas) · 2–3 series · RIR 1–2", items: [
+    ["Cuádriceps","Prensa inclinada","2–3 × 10–12"],
+    ["Cuádriceps","Extensión de piernas","2–3 × 12–15"],
+    ["Glúteos","Hip thrust / Máquina glúteo","2–3 × 10–12"],
+    ["Glúteos","Patada en polea","2–3 × 12–15"],
+    ["Femorales","Curl femoral","2–3 × 10–12"],
+    ["Femorales","Peso muerto rumano moderado","2–3 × 10–12"],
+    ["Abdomen","Crunch en polea / Plancha","2–3 × 12–15"]
+  ]},
+  "Sábado": { focus: "Descanso activo (sin trekking)", items: [
+    ["Cardio suave","Spinning baja resistencia o movilidad","20–30 min"]
+  ]},
+  "Domingo": { focus: "Descanso total", items: [
+    ["Recuperación","Sueño, hidratación y movilidad libre","Día libre"]
+  ]}
+};
+
+const SUPPS = [
+  { id: "soya", name: "Proteína de soya", time: "Ventana 10:00–18:00", note: "Apoyo a 150 g proteína/día" },
+  { id: "creatina", name: "Creatina", time: "Diario (con comida)", note: "Fuerza y volumen celular" },
+  { id: "colageno", name: "Colágeno hidrolizado Tipo II", time: "Con Vitamina C", note: "Cofactor Vitamina C recomendado" },
+  { id: "magnesio", name: "Bisglicinato de magnesio", time: "Noche", note: "Descanso y relajación muscular" },
+  { id: "bcomplex", name: "Complejo B", time: "Mañana / con comida", note: "Metabolismo energético" },
+  { id: "omega3", name: "Omega-3", time: "Con comida grasa", note: "Soporte antiinflamatorio" },
+  { id: "curcuma", name: "Cúrcuma / Kion", time: "Con comida", note: "Soporte articular y digestivo" }
+];
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+let state = loadState();
+let selectedDay = DAYS[(new Date().getDay() + 6) % 7];
+let timerSeconds = 90;
+let timerInterval = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    checks: {},
+    waterL: 0,
+    supps: {},
+    workouts: [],
+    weights: []
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+  if (tab === "peso") renderWeights();
+  if (tab === "historial") renderWorkouts();
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById("dayStrip");
+  strip.innerHTML = "";
+  DAYS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "day-btn" + (d === selectedDay ? " active" : "");
+    btn.textContent = d.slice(0,3);
+    btn.onclick = () => { selectedDay = d; renderRoutine(); };
+    strip.appendChild(btn);
+  });
+}
+
+function renderRoutine() {
+  renderDayStrip();
+  const data = ROUTINE[selectedDay];
+  document.getElementById("dayTitle").textContent = selectedDay;
+  document.getElementById("dayFocus").textContent = data.focus;
+  const list = document.getElementById("exerciseList");
+  list.innerHTML = "";
+  const dayChecks = state.checks[selectedDay] || {};
+  let doneCount = 0;
+
+  data.items.forEach((item, idx) => {
+    const checked = !!dayChecks[idx];
+    if (checked) doneCount++;
+    const div = document.createElement("div");
+    div.className = "exercise" + (checked ? " done" : "");
+    div.innerHTML = `
+      <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleExercise(${idx})">
+      <div>
+        <div class="ex-name">${item[1]}</div>
+        <div class="ex-meta">${item[0]} · ${item[2]}</div>
+        <span class="badge">RIR 1–2</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  const pct = data.items.length ? Math.round((doneCount / data.items.length) * 100) : 0;
+  document.getElementById("dayProgressText").textContent = `${doneCount}/${data.items.length} (${pct}%)`;
+  document.getElementById("dayProgressBar").style.width = pct + "%";
+}
+
+function toggleExercise(idx) {
+  if (!state.checks[selectedDay]) state.checks[selectedDay] = {};
+  state.checks[selectedDay][idx] = !state.checks[selectedDay][idx];
+  saveState();
+  renderRoutine();
+}
+
+function resetDay() {
+  state.checks[selectedDay] = {};
+  saveState();
+  renderRoutine();
+  showToast("Día reiniciado");
+}
+
+function setTimer(sec) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerSeconds = sec;
+  document.getElementById("timerToggleBtn").textContent = "Iniciar";
+  updateTimerDisplay();
+}
+
+function toggleTimer() {
+  const btn = document.getElementById("timerToggleBtn");
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    btn.textContent = "Iniciar";
+    return;
+  }
+  btn.textContent = "Pausar";
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerDisplay();
+    } else {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = "Iniciar";
+      showToast("¡Descanso listo!");
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2,"0");
+  const s = String(timerSeconds % 60).padStart(2,"0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+
+function saveWorkoutSession() {
+  const note = document.getElementById("sessionNote").value.trim();
+  const data = ROUTINE[selectedDay];
+  const dayChecks = state.checks[selectedDay] || {};
+  const doneCount = data.items.filter((_, i) => dayChecks[i]).length;
+  state.workouts.unshift({
+    id: Date.now(),
+    date: todayStr(),
+    day: selectedDay,
+    done: doneCount,
+    total: data.items.length,
+    note
+  });
+  document.getElementById("sessionNote").value = "";
+  saveState();
+  renderWorkouts();
+  showToast("Sesión guardada en Historial");
+}
+
+function renderWorkouts() {
+  const list = document.getElementById("workoutHistoryList");
+  document.getElementById("histCount").textContent = state.workouts.length;
+  if (!state.workouts.length) {
+    list.innerHTML = `<div class="muted">Aún no hay sesiones guardadas.</div>`;
+    return;
+  }
+  list.innerHTML = state.workouts.map(w => `
+    <div class="log-item">
+      <div>
+        <div class="ex-name">${w.day} · ${w.date}</div>
+        <div class="ex-meta">Completado: ${w.done}/${w.total}${w.note ? " · " + w.note : ""}</div>
+      </div>
+      <button class="btn btn-danger" onclick="deleteWorkout(${w.id})">✕</button>
+    </div>
+  `).join("");
+}
+
+function deleteWorkout(id) {
+  state.workouts = state.workouts.filter(w => w.id !== id);
+  saveState();
+  renderWorkouts();
+}
+
+function addWater(liters) {
+  state.waterL = Math.min(5, +(state.waterL + liters).toFixed(2));
+  saveState();
+  renderWater();
+}
+
+function resetWater() {
+  state.waterL = 0;
+  saveState();
+  renderWater();
+}
+
+function renderWater() {
+  const pct = Math.min(100, Math.round((state.waterL / 3.0) * 100));
+  document.getElementById("waterPill").textContent = `${state.waterL.toFixed(2)} / 3.0 L`;
+  document.getElementById("waterBar").style.width = pct + "%";
+}
+
+function renderSupps() {
+  const list = document.getElementById("suppList");
+  let count = 0;
+  list.innerHTML = SUPPS.map(s => {
+    const checked = !!state.supps[s.id];
+    if (checked) count++;
+    return `
+      <div class="exercise ${checked ? "done" : ""}">
+        <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleSupp('${s.id}')">
+        <div>
+          <div class="ex-name">${s.name}</div>
+          <div class="ex-meta">${s.time} · ${s.note}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("suppPill").textContent = `${count}/${SUPPS.length}`;
+}
+
+function toggleSupp(id) {
+  state.supps[id] = !state.supps[id];
+  saveState();
+  renderSupps();
+}
+
+function saveWeightEntry() {
+  const date = document.getElementById("weightDate").value || todayStr();
+  const val = parseFloat(document.getElementById("weightValue").value);
+  const note = document.getElementById("weightNote").value.trim();
+  if (isNaN(val) || val <= 0) {
+    showToast("Ingresa un peso válido");
+    return;
+  }
+  const idx = state.weights.findIndex(w => w.date === date);
+  const entry = { date, weight: +val.toFixed(1), note };
+  if (idx >= 0) state.weights[idx] = entry;
+  else state.weights.push(entry);
+  state.weights.sort((a,b) => a.date.localeCompare(b.date));
+  document.getElementById("weightValue").value = "";
+  document.getElementById("weightNote").value = "";
+  saveState();
+  renderWeights();
+  showToast("Peso guardado");
+}
+
+function deleteWeight(date) {
+  state.weights = state.weights.filter(w => w.date !== date);
+  saveState();
+  renderWeights();
+}
+
+function renderWeights() {
+  const entries = [...state.weights].sort((a,b) => a.date.localeCompare(b.date));
+  document.getElementById("weightCountLbl").textContent = `${entries.length} registros`;
+
+  if (entries.length) {
+    const latest = entries[entries.length - 1].weight;
+    const first = entries[0].weight;
+    const diffTarget = (latest - 75.0).toFixed(1);
+    const deltaTotal = (latest - first).toFixed(1);
+    document.getElementById("headerWeightPill").textContent = `Actual: ${latest.toFixed(1)} kg`;
+    document.getElementById("weightCurrentVal").textContent = latest.toFixed(1);
+    document.getElementById("weightDiffTarget").textContent = (diffTarget > 0 ? "+" : "") + diffTarget;
+    document.getElementById("weightDeltaTotal").textContent = (deltaTotal > 0 ? "+" : "") + deltaTotal;
+  } else {
+    document.getElementById("headerWeightPill").textContent = "Actual: -- kg";
+    document.getElementById("weightCurrentVal").textContent = "--";
+    document.getElementById("weightDiffTarget").textContent = "--";
+    document.getElementById("weightDeltaTotal").textContent = "--";
+  }
+
+  const list = document.getElementById("weightHistoryList");
+  if (!entries.length) {
+    list.innerHTML = `<div class="muted">Registra tu peso hoy o en cualquier fecha para ver tu avance.</div>`;
+  } else {
+    list.innerHTML = [...entries].reverse().map(e => `
+      <div class="log-item">
+        <div>
+          <div class="ex-name">${e.weight.toFixed(1)} kg · ${e.date}</div>
+          <div class="ex-meta">${e.note || "Sin nota"}</div>
+        </div>
+        <button class="btn btn-danger" onclick="deleteWeight('${e.date}')">✕</button>
+      </div>
+    `).join("");
+  }
+  drawWeightChart(entries);
+}
+
+function drawWeightChart(entries) {
+  const canvas = document.getElementById("weightChart");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (!entries.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("Sin datos de peso aún", 24, h/2);
+    return;
+  }
+
+  const pad = { top: 20, right: 20, bottom: 32, left: 46 };
+  const vals = entries.map(e => e.weight);
+  const minV = Math.min(...vals, 75.0) - 0.8;
+  const maxV = Math.max(...vals, 75.0) + 0.8;
+
+  const xPos = i => pad.left + (entries.length === 1 ? (w - pad.left - pad.right)/2 : (i / (entries.length - 1)) * (w - pad.left - pad.right));
+  const yPos = v => pad.top + (1 - (v - minV) / (maxV - minV)) * (h - pad.top - pad.bottom);
+
+  // Meta 75 kg dashed
+  const targetY = yPos(75.0);
+  ctx.save();
+  ctx.setLineDash([6,6]);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.beginPath();
+  ctx.moveTo(pad.left, targetY);
+  ctx.lineTo(w - pad.right, targetY);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("Meta 75.0", pad.left + 4, targetY - 5);
+
+  // Line
+  ctx.strokeStyle = "#22c55e";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  entries.forEach((e, i) => {
+    const x = xPos(i), y = yPos(e.weight);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Points & labels
+  entries.forEach((e, i) => {
+    const x = xPos(i), y = yPos(e.weight);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "10px sans-serif";
+    ctx.fillText(e.date.slice(5), x - 14, h - 10);
+  });
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "DASERFS_FITNESS_backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData() {
+  if (!confirm("¿Borrar todo tu historial, pesos y progreso?")) return;
+  state = { checks: {}, waterL: 0, supps: {}, workouts: [], weights: [] };
+  saveState();
+  renderRoutine();
+  renderWater();
+  renderSupps();
+  renderWeights();
+  renderWorkouts();
+  showToast("Datos borrados");
+}
+
+document.getElementById("weightDate").value = todayStr();
+renderRoutine();
+renderWater();
+renderSupps();
+renderWeights();
+renderWorkouts();
+</script>
+</body>
+</html>
